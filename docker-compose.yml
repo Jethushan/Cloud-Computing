@@ -13,7 +13,7 @@ services:
       - gateway-net
 
   controller:
-    build: .
+    build: ./controller
     container_name: controller
     restart: unless-stopped
     environment:
