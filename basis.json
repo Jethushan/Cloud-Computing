@@ -1,0 +1,161 @@
+[
+    {
+        "id": "0c3c0379ceac0cb6",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": "",
+        "env": []
+    },
+    {
+        "id": "629351ecbd910a25",
+        "type": "mqtt in",
+        "z": "0c3c0379ceac0cb6",
+        "name": "",
+        "topic": "gateway/#",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "c19fcefe7f275189",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 260,
+        "y": 300,
+        "wires": [
+            [
+                "7f330463d80465ab"
+            ]
+        ]
+    },
+    {
+        "id": "362fb6b94d7118ff",
+        "type": "debug",
+        "z": "0c3c0379ceac0cb6",
+        "name": "geldig",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "7f330463d80465ab",
+        "type": "function",
+        "z": "0c3c0379ceac0cb6",
+        "name": "Validatie",
+        "func": "const p = msg.payload;\n\n// Geen object? Dan fout\nif (typeof p !== \"object\" || p === null) {\n    return [null, msg];\n}\n\n// Joystick: x en y moeten getallen zijn tussen -100 en 100\nif (msg.topic === \"gateway/controller/joystick\") {\n    if (typeof p.x !== \"number\" || typeof p.y !== \"number\") {\n        return [null, msg];\n    }\n    if (p.x < -100 || p.x > 100 || p.y < -100 || p.y > 100) {\n        return [null, msg];\n    }\n    msg.measurement = \"joystick\";\n    msg.payload = [\n        { x: p.x, y: p.y },          // fields (meetwaarden)\n        { device: p.device }         // tags (labels)\n    ];\n    return [msg, null];\n}\n\n// Knoppen: a en b moeten 0 of 1 zijn\nif (msg.topic === \"gateway/controller/buttons\") {\n    if (![0, 1].includes(p.a) || ![0, 1].includes(p.b)) {\n        return [null, msg];\n    }\n    msg.measurement = \"buttons\";\n    msg.payload = [\n        { a: p.a, b: p.b },\n        { device: p.device }\n    ];\n    return [msg, null];\n}\n\n// Onbekend topic: fout\nreturn [null, msg];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 300,
+        "wires": [
+            [
+                "362fb6b94d7118ff",
+                "3970d4c93e2d7463"
+            ],
+            [
+                "03ed34e22f6d9e51"
+            ]
+        ]
+    },
+    {
+        "id": "03ed34e22f6d9e51",
+        "type": "debug",
+        "z": "0c3c0379ceac0cb6",
+        "name": "fout",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 650,
+        "y": 360,
+        "wires": []
+    },
+    {
+        "id": "3970d4c93e2d7463",
+        "type": "influxdb out",
+        "z": "0c3c0379ceac0cb6",
+        "influxdb": "c57bfb2bddcd47f4",
+        "name": "",
+        "measurement": "",
+        "precision": "",
+        "retentionPolicy": "",
+        "database": "database",
+        "precisionV18FluxV20": "ms",
+        "retentionPolicyV18Flux": "",
+        "org": "vives",
+        "bucket": "sensordata",
+        "x": 870,
+        "y": 300,
+        "wires": []
+    },
+    {
+        "id": "c19fcefe7f275189",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "mosquitto",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "c57bfb2bddcd47f4",
+        "type": "influxdb",
+        "hostname": "127.0.0.1",
+        "port": 8086,
+        "protocol": "http",
+        "database": "database",
+        "name": "",
+        "usetls": false,
+        "tls": "",
+        "influxdbVersion": "2.0",
+        "url": "http://influxdb:8086",
+        "timeout": 10,
+        "rejectUnauthorized": true
+    },
+    {
+        "id": "fc46481e9f698f5a",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-influxdb": "0.7.0"
+        }
+    }
+]
