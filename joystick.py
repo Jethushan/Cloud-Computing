@@ -19,8 +19,8 @@ y = 0
 
 while True:
     # Joystick: kleine stapjes, begrensd tussen -100 en 100
-    x = max(-100, min(100, x + random.randint(-10, 15)))
-    y = max(-100, min(100, y + random.randint(-10, 15)))
+    x = max(-100, min(100, int(x * 0.9) + random.randint(-10, 10)))
+    y = max(-100, min(100, int(y * 0.9) + random.randint(-10, 10)))
 
     joystick = {"device": "ctrl01", "x": x, "y": y, "ts": time.time()}
     buttons = {
