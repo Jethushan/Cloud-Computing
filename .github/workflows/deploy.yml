@@ -1,0 +1,65 @@
+name: CI/CD Smart Sensor Gateway
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:        # handmatig starten kan ook via het tabblad Actions
+
+jobs:
+  # ---------- CI: bouwen en controleren (draait bij GitHub) ----------
+  build:
+    name: Build & test
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: Test-.env aanmaken (voorbeeldwaarden)
+        run: cp .env.example .env
+
+      - name: docker-compose.yml controleren
+        run: docker compose config --quiet
+
+      - name: Docker images bouwen
+        run: docker compose build
+
+  # ---------- CD: uitrollen op de studenten-VM ----------
+  deploy:
+    name: Deploy naar studenten-VM
+    needs: build                                  # enkel als de build gelukt is
+    if: github.event_name != 'pull_request'       # pull requests worden niet uitgerold
+    runs-on: self-hosted                          # = de runner op de studenten-VM
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v4
+
+      - name: .env aanmaken vanuit GitHub Secrets
+        run: |
+          cat > .env <<EOT
+          INFLUX_USER=${{ secrets.INFLUX_USER }}
+          INFLUX_PASSWORD=${{ secrets.INFLUX_PASSWORD }}
+          INFLUX_ORG=${{ secrets.INFLUX_ORG }}
+          INFLUX_BUCKET=${{ secrets.INFLUX_BUCKET }}
+          INFLUX_TOKEN=${{ secrets.INFLUX_TOKEN }}
+          EOT
+
+      - name: Bestaande containers stoppen
+        run: docker compose down --remove-orphans
+
+      - name: Nieuwe stack bouwen en starten
+        run: docker compose up -d --build
+
+      - name: Controle - draaien alle containers?
+        run: |
+          sleep 15
+          docker compose ps
+          if [ -n "$(docker compose ps --status exited -q)" ]; then
+            echo "Er is een container gestopt:"
+            docker compose logs --tail 50
+            exit 1
+          fi
+
+      - name: Oude images opruimen
+        run: docker image prune -f

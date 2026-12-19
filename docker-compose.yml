@@ -26,13 +26,13 @@ services:
       - gateway-net
 
   nodered:
-    image: nodered/node-red:latest
+    build: ./nodered
     container_name: nodered
     restart: unless-stopped
     ports:
       - "1880:1880"
-    volumes:
-      - nodered-data:/data
+    environment:
+      - INFLUX_TOKEN=${INFLUX_TOKEN}
     depends_on:
       - mosquitto
       - influxdb
@@ -70,8 +70,6 @@ services:
       - gateway-net
 
 volumes:
-  nodered-data:
-    name: nodered-data
   influxdb-data:
     name: influxdb-data
   portainer-data:
