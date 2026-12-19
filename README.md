@@ -98,6 +98,8 @@ Na de eerste start: in InfluxDB het dashboard importeren via **Dashboards → Cr
 
 ### 3.2 Studenten-VM (productie)
 
+De studenten-VM is een **Ubuntu Server-VM in Hyper-V** op de laptop van een groepslid. Ze krijgt via de Hyper-V *Default Switch* internettoegang en een IP-adres uit het bereik `172.x.x.x`; dat adres kan na een herstart van de laptop veranderen. Voor de CI/CD maakt dat niet uit, omdat de runner zelf de verbinding met GitHub legt. De VM moet wel **aanstaan** om een deploy uit te voeren: staat ze uit, dan wacht de deploy-job (maximaal 24 uur) tot de runner weer online is. Tip: stel in Hyper-V bij de VM *Automatische startactie → Altijd automatisch starten* in, zodat ze mee opstart met de laptop.
+
 De VM wordt **niet** manueel bijgewerkt: dat gebeurt via de CI/CD-pipeline (zie [hoofdstuk 7](#7-cicd)). Eenmalige voorbereiding:
 
 1. **VM aanmaken** in Hyper-V: Ubuntu Server 26.04 LTS, Generatie 2, 2 vCPU, ±2–3 GB RAM, 40 GB schijf, netwerk *Default Switch*, OpenSSH-server geïnstalleerd.
@@ -308,6 +310,13 @@ De opdracht verbiedt een verbinding van GitHub **naar** de VM. De runner is een 
 | #3, #5 | normale push naar `main` | Build ✅ + deploy ✅ in ±1 minuut, zonder manuele tussenkomst |
 
 ![GitHub Actions runs](docs/screenshots/actions-runs.png)
+
+Pull request met de bewuste fout: de build faalt zichtbaar, de deploy wordt overgeslagen.
+
+![Pull request met gefaalde check](docs/screenshots/actions-pullrequest.png)
+
+Foutmelding in het log van de build:
+
 ![Foutmelding in de build](docs/screenshots/actions-fout.png)
 ![Self-hosted runner](docs/screenshots/runner.png)
 
