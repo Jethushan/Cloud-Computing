@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Code ophalen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Test-.env aanmaken (voorbeeldwaarden)
         run: cp .env.example .env
@@ -33,7 +33,7 @@ jobs:
     runs-on: self-hosted                          # = de runner op de studenten-VM
     steps:
       - name: Code ophalen
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: .env aanmaken vanuit GitHub Secrets
         run: |
@@ -43,20 +43,22 @@ jobs:
           INFLUX_ORG=${{ secrets.INFLUX_ORG }}
           INFLUX_BUCKET=${{ secrets.INFLUX_BUCKET }}
           INFLUX_TOKEN=${{ secrets.INFLUX_TOKEN }}
+          MQTT_USER=${{ secrets.MQTT_USER }}
+          MQTT_PASSWORD=${{ secrets.MQTT_PASSWORD }}
           EOT
 
       - name: Bestaande containers stoppen
         run: docker compose down --remove-orphans
 
-      - name: Nieuwe stack bouwen en starten
-        run: docker compose up -d --build
+      - name: Nieuwe stack bouwen en starten (wacht tot alles healthy is)
+        run: docker compose up -d --build --wait --wait-timeout 180
 
-      - name: Controle - draaien alle containers?
+      - name: Controle - status van alle containers
+        if: always()
         run: |
-          sleep 15
           docker compose ps
-          if [ -n "$(docker compose ps --status exited -q)" ]; then
-            echo "Er is een container gestopt:"
+          if [ -n "$(docker compose ps --status exited -q)" ] || docker compose ps | grep -q unhealthy; then
+            echo "Er is een container gestopt of unhealthy:"
             docker compose logs --tail 50
             exit 1
           fi

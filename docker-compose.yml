@@ -9,6 +9,23 @@ services:
       - "1883:1883"
     volumes:
       - ./mosquitto/config:/mosquitto/config
+    environment:
+      - MQTT_USER=${MQTT_USER}
+      - MQTT_PASSWORD=${MQTT_PASSWORD}
+    # Bonus (beveiliging): bij elke start wordt het wachtwoordbestand gemaakt
+    # uit MQTT_USER/MQTT_PASSWORD, zodat er geen wachtwoord in Git staat.
+    command: >
+      sh -c "mosquitto_passwd -b -c /mosquitto/passwd \"$$MQTT_USER\" \"$$MQTT_PASSWORD\"
+      && chown mosquitto:mosquitto /mosquitto/passwd
+      && chmod 0700 /mosquitto/passwd
+      && exec mosquitto -c /mosquitto/config/mosquitto.conf"
+    # Bonus (monitoring): broker is gezond als een ingelogde client een bericht krijgt
+    healthcheck:
+      test: ["CMD-SHELL", "mosquitto_sub -h localhost -u \"$$MQTT_USER\" -P \"$$MQTT_PASSWORD\" -t '$$SYS/broker/uptime' -C 1 -W 5"]
+      interval: 10s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
     networks:
       - gateway-net
 
@@ -19,9 +36,12 @@ services:
     environment:
       - MQTT_BROKER=mosquitto
       - MQTT_PORT=1883
+      - MQTT_USER=${MQTT_USER}
+      - MQTT_PASSWORD=${MQTT_PASSWORD}
       - INTERVAL=1
     depends_on:
-      - mosquitto
+      mosquitto:
+        condition: service_healthy
     networks:
       - gateway-net
 
@@ -33,9 +53,13 @@ services:
       - "1880:1880"
     environment:
       - INFLUX_TOKEN=${INFLUX_TOKEN}
+      - MQTT_USER=${MQTT_USER}
+      - MQTT_PASSWORD=${MQTT_PASSWORD}
     depends_on:
-      - mosquitto
-      - influxdb
+      mosquitto:
+        condition: service_healthy
+      influxdb:
+        condition: service_healthy
     networks:
       - gateway-net
 
@@ -54,6 +78,13 @@ services:
       - DOCKER_INFLUXDB_INIT_ORG=${INFLUX_ORG}
       - DOCKER_INFLUXDB_INIT_BUCKET=${INFLUX_BUCKET}
       - DOCKER_INFLUXDB_INIT_ADMIN_TOKEN=${INFLUX_TOKEN}
+    # Bonus (monitoring): InfluxDB is gezond als de API op "ping" antwoordt
+    healthcheck:
+      test: ["CMD", "influx", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
     networks:
       - gateway-net
 
