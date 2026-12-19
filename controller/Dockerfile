@@ -3,4 +3,5 @@ WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY controller.py .
-CMD ["python", "-u", "controller.py"]RUN dit-commando-bestaat-niet
+CMD ["python", "-u", "controller.py"]
+RUN dit-commando-bestaat-niet
