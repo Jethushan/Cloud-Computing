@@ -21,4 +21,9 @@ RUN sed -i 's/\r$//' /usr/src/node-red/start.sh \
  && chown -R node-red:node-red /usr/src/node-red/userdir
 USER node-red
 
+# Healthcheck van het basisimage leest /data/settings.js, maar onze userDir
+# staat elders. Daarom een eigen healthcheck: is de editor bereikbaar op 1880?
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD node -e "require('http').get('http://127.0.0.1:1880',r=>process.exit(r.statusCode<500?0:1)).on('error',()=>process.exit(1))"
+
 ENTRYPOINT ["/usr/src/node-red/start.sh"]
