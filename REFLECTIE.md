@@ -12,16 +12,16 @@ Groep: Roeddy Bodja Mbengi, Jethushan Jeyaranjan, Jarne Boodts
 
 | Onderdeel | Roeddy | Jethushan | Jarne |
 |---|---|---|---|
-| Data-generatie (Python) | | | |
-| MQTT / Mosquitto | | | |
-| Node-RED (flow + validatie) | | | |
-| InfluxDB + dashboard | | | |
-| Docker Compose + Portainer | | | |
-| CI/CD (GitHub Actions + runner op VM) | | | |
-| Studenten-VM opzetten | | | |
-| Bonus 1: MQTT-authenticatie | | | |
-| Bonus 2: healthchecks | | | |
-| Documentatie (README) | | | |
+| Data-generatie (Python) | | |X|
+| MQTT / Mosquitto |X| | |
+| Node-RED (flow + validatie) | | |X|
+| InfluxDB + dashboard |X| | |
+| Docker Compose + Portainer | |X| |
+| CI/CD (GitHub Actions + runner op VM) | |X| |
+| Studenten-VM opzetten | |X| |
+| Bonus 1: MQTT-authenticatie | |X| |
+| Bonus 2: healthchecks | | |X|
+| Documentatie (README) |X|X|X|
 
 ---
 
