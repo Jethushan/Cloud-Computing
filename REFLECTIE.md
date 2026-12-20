@@ -14,7 +14,7 @@ Groep: Roeddy Bodja Mbengi, Jethushan Jeyaranjan, Jarne Boodts
 | MQTT / Mosquitto |X| | |
 | Node-RED (flow + validatie) | | |X|
 | InfluxDB + dashboard |X| | |
-| Docker Compose + Portainer | |X| |
+| Docker Compose + Portainer |X|X| |
 | CI/CD (GitHub Actions + runner op VM) | |X| |
 | Studenten-VM opzetten | |X| |
 | Bonus 1: MQTT-authenticatie | |X| |
